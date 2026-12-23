@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Toast Dash - هروب التوست</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#23395d">
+<style>html,body{margin:0;height:100%;background:#23395d;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none}</style>
+</head>
+<body>
+<canvas id="c" aria-label="لعبة هروب التوست: المس للقفز"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H,G,p,items,score,speed,mult,multT,spawn,jumps,state='start',last=0,overAt=0;
+let best=0;try{best=+localStorage.getItem('toastBest')||0}catch(e){}
+function resize(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);G=H*.75}
+addEventListener('resize',()=>{resize();if(p)p.y=Math.min(p.y,G)});resize();
+function reset(){p={y:G,v:0};items=[];score=0;speed=260;mult=1;multT=0;spawn=1;jumps=0}
+reset();
+function jump(){
+ if(state!=='play'){if(performance.now()-overAt<500)return;reset();state='play';return}
+ if(jumps<2){p.v=-650;jumps++}
+}
+c.addEventListener('pointerdown',jump);
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)jump()});
+function update(dt){
+ p.v+=1800*dt;p.y+=p.v*dt;if(p.y>=G){p.y=G;p.v=0;jumps=0}
+ speed+=6*dt;score+=10*mult*dt;
+ if(multT>0&&(multT-=dt)<=0)mult=1;
+ if((spawn-=dt)<=0){const butter=Math.random()<.2;items.push({x:W+30,butter,y:butter?G-120:G});spawn=1+Math.random()*.8}
+ for(const o of items){o.x-=speed*dt;
+  const hitX=Math.abs(o.x-70)<(o.butter?36:28),hitY=o.butter?Math.abs((p.y-25)-o.y)<40:p.y>G-48;
+  if(hitX&&hitY){
+   if(o.butter){o.gone=1;mult=2;multT=6}
+   else{state='over';overAt=performance.now();best=Math.max(best,score|0);try{localStorage.setItem('toastBest',best)}catch(e){}}
+  }
+ }
+ items=items.filter(o=>!o.gone&&o.x>-40);
+}
+function text(t,y,s,col='#fff'){x.fillStyle=col;x.font=`bold ${s}px system-ui,sans-serif`;x.textAlign='center';x.direction='rtl';x.fillText(t,W/2,y)}
+function box(a,b,w,h,r,col){x.fillStyle=col;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
+function draw(){
+ x.fillStyle='#23395d';x.fillRect(0,0,W,H);
+ x.fillStyle='#8c5a34';x.fillRect(0,G,W,H-G);x.fillStyle='#d9a066';x.fillRect(0,G,W,10);
+ const t=p.y;box(44,t-54,52,54,[22,22,8,8],'#a85f22');box(49,t-49,42,44,[18,18,5,5],'#ffcf5c');
+ x.fillStyle='#3b2412';x.fillRect(60,t-32,6,8);x.fillRect(76,t-32,6,8);x.fillRect(64,t-17,14,4);
+ for(const o of items){
+  if(o.butter){box(o.x-18,o.y-12,36,24,5,'#fff08a');x.fillStyle='#7a5b00';x.font='bold 15px system-ui';x.textAlign='center';x.fillText('×2',o.x,o.y+5)}
+  else{box(o.x-8,G-52,16,32,[8,8,0,0],'#dfe7ef');box(o.x-10,G-22,20,22,4,'#c4453c')}
+ }
+ text(`النقاط ${score|0}${mult>1?' ×2':''}`,48,24);text(`الأفضل ${best}`,76,16,'#c9d6ea');
+ if(state!=='play'){text(state==='over'?'انحرق التوست!':'هروب التوست',H*.3,34,'#ffcf5c');text('المس للعب، ولمستان لقفزة مزدوجة',H*.3+36,16)}
+}
+function loop(now){const dt=Math.min((now-last)/1000,.033);last=now;if(state==='play')update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
