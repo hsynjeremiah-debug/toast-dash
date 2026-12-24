@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#23395d"/>
-<path d="M120 200C90 130 170 100 256 100s166 30 136 100v190q0 22-22 22H142q-22 0-22-22z" fill="#ffcf5c" stroke="#a85f22" stroke-width="22"/>
-<path d="M190 340L330 200q35-25 25 20L220 355z" fill="#eef3f8"/>
-<path d="M205 325l30 30-60 60q-30 10-30-30z" fill="#c4453c"/>
-<text x="220" y="240" font-family="sans-serif" font-size="80" font-weight="bold" fill="#7a3f12" text-anchor="middle">×2</text>
-</svg>
