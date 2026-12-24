@@ -38,22 +38,31 @@ button:disabled{opacity:.5}
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d'),ui=$('ui');
 // [الاسم، القشرة، اللب، الأثر، الندرة]
 const SKINS=[
-['أبيض كلاسيك','#c98a45','#fff0c9','#ffe3a3',0],
-['قمح كامل','#6e4423','#c99a5b','#b98a4e',0],
-['فحمي محروق','#111111','#3d3a38','#999999',0],
-['فراولة بالكريمة','#d6457a','#ffa6c4','#ffffff',1],
-['ماتشا','#4f7a34','#b5d98a','#8fd16a',1],
-['شوكولاتة نوتيلا','#3b1f12','#8a5130','#6b3a20',1],
-['نيون سايبربانك','#00f0ff','#2a1055','#ff2bd6',2],
-['ذهبي ملكي','#b57f00','#ffd83d','#fff6a8',2],
+['توست بالحليب','#d9a066','#fffaf0','#ffffff',0],
+['توست بالجبن','#c98a45','#ffd23f','#ffd23f',0],
+['زبدة وعسل','#c98a45','#ffdf8a','#ffb300',0],
+['توست بالزعتر','#b9803f','#8b9a45','#6f8a2c',0],
+['توست بالنوتيلا','#c98a45','#5a2e1a','#6b3a20',1],
+['مربى وزبدة','#c98a45','#e0324b','#ff5a70',1],
+['قرفة وسكر','#a86a35','#dda066','#fff1d6',1],
+['توست الأفوكادو','#c98a45','#a9d46a','#8fd16a',1],
+['البيض المقلي','#c98a45','#ffe6b0','#ffd23f',2],
+['فرنش توست','#a8641f','#eaa943','#d98200',2],
+['توست البيتزا','#c98a45','#ffcc4d','#e0442b',2],
+['الفول السوداني','#c98a45','#d79a45','#c58b3c',2],
+['ملكي ذهبي','#b57f00','#ffd83d','#fff6a8',3],
+['فضائي نيون','#00f0ff','#2a1055','#ff2bd6',3],
+['التنين الحار','#8f0e0e','#e8371f','#ff8a1f',3],
+['قوس قزح','#e79ad8','#fff4ff','#7fd8ff',3],
 ['توست سانتا 🎅','#b3121f','#fff0c9','#ffffff',1],
 ['رجل الثلج ⛄','#9cc7e0','#ffffff','#dff4ff',1],
 ['كعكة الزنجبيل 🎄','#7a3b10','#c97b33','#35c46a',2]];
+const RAR=[['شائع','#cfd8e3'],['نادر','#3fe0c0'],['ملحمي','#c77dff'],['أسطوري','#ffb02e']];
 const MIS=[['اجمع 50 زبدة',50,100],['اقفز فوق 20 سكين',20,100],['التقط 3 قدرات',3,80]];
-const RAR=[['عادي','#cfd8e3',60],['نادر','#58b8ff',30],['أسطوري','#ffb02e',10]];
-let S={coins:0,best:0,own:[0],skin:0,mute:false,day:'',m:[0,0,0],done:[0,0,0]};
+let S={coins:0,best:0,own:[0],skin:0,mute:false,day:'',m:[0,0,0],done:[0,0,0],v:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('toastDash2'))||{});S.best=Math.max(S.best,+localStorage.getItem('toastBest')||0)}catch(e){}
 const save=()=>{try{localStorage.setItem('toastDash2',JSON.stringify(S))}catch(e){}};
+if(S.v!==3){const M=[0,1,3,5,7,4,13,12,16,17,18];S.own=[...new Set([0,...S.own.map(i=>M[i])])];S.skin=M[S.skin]||0;S.v=3;save()}
 
 // الصوت
 let ac,master,noise,beat=0;
@@ -129,7 +138,7 @@ function update(dt){
  }
  items=items.filter(o=>!o.gone&&o.x>-80);
  const k=SKINS[S.skin];
- if(state!=='dead'&&Math.random()<dt*30)parts.push({x:60,y:p.y-8-Math.random()*36,vx:-speedNow(),vy:S.skin===2?-70:0,g:0,l:.45,c:k[3],r:S.skin===2?7:4})
+ if(state!=='dead'&&Math.random()<dt*30)parts.push({x:60,y:p.y-8-Math.random()*36,vx:-speedNow(),vy:S.skin===14?-70:0,g:0,l:.45,c:k[3],r:S.skin===14?6:4})
 }
 const speedNow=()=>120+Math.random()*80;
 function fx(dt){for(const q of parts){q.l-=dt;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}parts=parts.filter(q=>q.l>0);shake=Math.max(0,shake-dt*40)}
@@ -144,23 +153,44 @@ function die(){
 function rr(g,a,b,w,h,r,col){g.fillStyle=col;g.beginPath();g.roundRect?g.roundRect(a,b,w,h,r):g.rect(a,b,w,h);g.fill()}
 function toast(g,cx,by,i,m=0,sx=1,sy=1){
  const k=SKINS[i];g.save();g.translate(cx,by);g.scale(sx,sy);
- if(i===6){g.shadowColor=k[3];g.shadowBlur=20}
- rr(g,-25,-54,50,54,[22,22,8,8],k[1]);g.shadowBlur=0;rr(g,-20,-49,40,44,[18,18,5,5],k[2]);
- if(i===1){g.fillStyle='#6e4423';[[-12,-38],[8,-40],[13,-14],[-14,-10],[0,-30]].forEach(a=>g.fillRect(a[0],a[1],3,2))}
- if(i===3){rr(g,-19,-50,38,11,6,'#fff');rr(g,-12,-42,6,9,3,'#fff')}
- if(i===4){rr(g,3,-45,11,6,3,'#4f7a34')}
- if(i===5){rr(g,-18,-49,36,12,6,'#4a2413');rr(g,5,-40,6,10,3,'#4a2413')}
- if(i===7){g.fillStyle='#e0324b';g.beginPath();g.moveTo(-14,-52);g.lineTo(-16,-68);g.lineTo(-6,-60);g.lineTo(0,-72);g.lineTo(6,-60);g.lineTo(16,-68);g.lineTo(14,-52);g.fill();rr(g,-17+(clock*30)%30,-44,4,32,2,'#fffa')}
- if(i===8){g.fillStyle='#d7192a';g.beginPath();g.moveTo(-22,-50);g.quadraticCurveTo(0,-90,28,-60);g.lineTo(20,-50);g.fill();rr(g,-25,-55,50,9,4,'#fff');rr(g,24,-65,10,10,5,'#fff')}
- if(i===9){rr(g,-18,-68,36,16,3,'#222');rr(g,-24,-55,48,5,2,'#222');rr(g,-23,-11,46,7,3,'#d7192a')}
- if(i===10){rr(g,-16,-45,32,3,1,'#fff');rr(g,-3,-12,6,6,3,'#d7192a');rr(g,-16,-5,32,3,1,'#35c46a')}
- const ink=i===2||i===5||i===6?'#fff':'#3b2412';g.strokeStyle=ink;g.lineWidth=2.5;g.lineCap='round';
+ const O=(a,b,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(a,b,r,0,7);g.fill()};
+ const P=(c,...a)=>{g.fillStyle=c;g.beginPath();g.moveTo(a[0],a[1]);for(let n=2;n<a.length;n+=2)g.lineTo(a[n],a[n+1]);g.fill()};
  const L=(...a)=>{g.beginPath();g.moveTo(a[0],a[1]);for(let n=2;n<a.length;n+=2)g.lineTo(a[n],a[n+1]);g.stroke()};
- if(m===1){L(-13,-23,-8,-29,-3,-23);L(3,-23,8,-29,13,-23);rr(g,-6,-18,12,11,6,ink);rr(g,-3,-12,6,5,3,'#ff6b81')}
- else if(m===2){rr(g,-12,-31,9,11,5,'#fff');rr(g,3,-31,9,11,5,'#fff');rr(g,-9,-28,4,5,2,'#222');rr(g,6,-28,4,5,2,'#222');rr(g,-4,-16,8,8,4,ink)}
+ const dots=(c,r,a)=>a.forEach(d=>O(d[0],d[1],r,c));
+ const spots=[[-13,-42],[-2,-47],[11,-43],[15,-31],[-16,-27],[-9,-36],[6,-36],[13,-10],[-12,-9],[1,-6]];
+ if(i===12)P('#c4162e',-22,-34,-35,2,35,2,22,-34);
+ if(i===14){P('#ffb02e',-22,-48,-27,-72,-10,-54);P('#ffb02e',22,-48,27,-72,10,-54);P('#ff6a00',-24,-8,-40,-30,-28,-26,-34,-48,-20,-34);P('#ff6a00',24,-8,40,-30,28,-26,34,-48,20,-34)}
+ if(i===15)['#ff5a7a','#ffb02e','#ffe45c','#5fe08a','#4dc3ff','#b57bff'].forEach((c,n)=>O(24+n%2*4,-46+n*7,7,c));
+ g.strokeStyle='#6b3f1d';g.lineWidth=3;g.lineCap='round';
+ const w=Math.sin(clock*14)*4;L(-23,-24,-31,-22+w);L(23,-24,31,-22-w);L(-10,-4,-12,3+w/2);L(10,-4,12,3-w/2);
+ if(i===13){g.shadowColor=k[3];g.shadowBlur=18}
+ rr(g,-23,-44,46,44,8,k[1]);O(-13,-43,13,k[1]);O(13,-43,13,k[1]);rr(g,-13,-56,26,20,6,k[1]);g.shadowBlur=0;
+ rr(g,-19,-43,38,39,6,k[2]);O(-11,-42,10,k[2]);O(11,-42,10,k[2]);rr(g,-11,-52,22,16,4,k[2]);
+ if(i===0){O(16,-58,5,'#8fd8ff');P('#8fd8ff',11,-59,16,-70,21,-59)}
+ if(i===1)dots('#e8a400',3,[[-12,-42],[9,-45],[13,-12],[-13,-10]]);
+ if(i===2){rr(g,-17,-52,34,9,5,'#ffb300');rr(g,9,-46,6,13,3,'#ffb300');rr(g,-8,-59,15,11,2,'#fff08a')}
+ if(i===3){dots('#4d6220',2,spots);dots('#f4e7b0',1,[[-6,-44],[9,-33],[-14,-18]])}
+ if(i===4){O(-6,-46,4,'#8a5130');rr(g,24,-42,4,22,2,'#cfd6dd');O(26,-44,5,'#cfd6dd')}
+ if(i===5){dots('#a80f2a',3,[[-12,-42],[12,-38],[-13,-12]]);rr(g,3,-49,13,10,3,'#fff08a')}
+ if(i===6){g.strokeStyle='#8a4b1c';g.lineWidth=2;g.beginPath();for(let a=0;a<14;a+=.3)g.lineTo(Math.cos(a)*a*1.4,-30+Math.sin(a)*a*1.4);g.stroke();dots('#fff',1,spots)}
+ if(i===7){dots('#4f8a2a',2,spots);dots('#e0324b',1.5,[[-5,-45],[9,-41]])}
+ if(i===8){O(0,-24,19,'#fff');O(12,-33,10,'#fff');O(-11,-14,9,'#fff');O(0,-23,14,'#ffc21f')}
+ if(i===9){rr(g,-24,-14,48,3,1,'#a8641f');rr(g,-16,-53,32,8,4,'#d98200');rr(g,11,-48,6,13,3,'#d98200');O(-8,-55,6,'#e0324b');O(3,-57,5,'#4558b8');O(11,-54,4,'#e0324b')}
+ if(i===10){dots('#d43a22',5,[[-11,-43],[9,-45],[15,-13],[-14,-9]]);dots('#3f9b3a',2,[[-1,-37],[2,-6],[-16,-27]])}
+ if(i===11){for(const a of[[-10,-43],[9,-45],[12,-10],[-11,-8]]){O(a[0],a[1],6,'#fff0a8');O(a[0],a[1],2,'#d9b84a')}}
+ if(i===12){P('#ffcf1f',-15,-52,-17,-72,-7,-62,0,-76,7,-62,17,-72,15,-52);O(0,-60,3,'#e0324b');rr(g,-17+(clock*30)%30,-44,4,32,2,'#fffa')}
+ if(i===15){P('#ffcf5c',-6,-52,0,-76,6,-52);P('#ffb6d9',-20,-49,-19,-64,-9,-54)}
+ if(i===16){g.fillStyle='#d7192a';g.beginPath();g.moveTo(-22,-50);g.quadraticCurveTo(0,-90,28,-60);g.lineTo(20,-50);g.fill();rr(g,-25,-55,50,9,4,'#fff');O(29,-60,5,'#fff')}
+ if(i===17){rr(g,-16,-72,32,16,3,'#222');rr(g,-23,-58,46,5,2,'#222');rr(g,-23,-9,46,7,3,'#d7192a')}
+ if(i===18){rr(g,-14,-46,28,3,1,'#fff');dots('#d7192a',3,[[0,-7]]);rr(g,-16,-3,32,3,1,'#35c46a')}
+ const ink=i===4||i===13?'#fff':'#3b2412';g.strokeStyle=ink;g.lineWidth=2.5;
+ if(m===1){L(-13,-23,-8,-29,-3,-23);L(3,-23,8,-29,13,-23);rr(g,-6,-18,12,11,6,ink);O(0,-10,3,'#ff6b81')}
+ else if(m===2){for(const a of[-9,9]){if(ink==='#fff')O(a,-25,6,'#fff');O(a,-25,4.5,'#222');O(a+1.5,-27,1.6,'#fff')}O(0,-12,4,ink)}
  else if(m===3){L(-12,-30,-4,-22);L(-4,-30,-12,-22);L(4,-30,12,-22);L(12,-30,4,-22);L(-7,-10,0,-14,7,-10)}
- else{const b=clock%3<.12?2:8;rr(g,-11,-29,6,b,2,ink);rr(g,6,-29,6,b,2,ink);L(-7,-15,0,-11,7,-15)}
- rr(g,-18,-20,7,4,2,'#ff7a8a88');rr(g,11,-20,7,4,2,'#ff7a8a88');
+ else{const b=clock%3<.12?1:4;for(const a of[-8,8]){g.fillStyle=ink;g.beginPath();g.ellipse(a,-25,3.5,b,0,0,7);g.fill();ink==='#fff'?O(a,-25,b>1?2.3:.8,'#222'):O(a+1,-26.5,1.2,'#fff')}L(-6,-17,0,-13,6,-17)}
+ if(i===7&&m!==3){rr(g,-17,-31,15,10,4,'#111');rr(g,2,-31,15,10,4,'#111');rr(g,-3,-29,6,2,1,'#111')}
+ if(i===13&&m!==3){rr(g,-18,-33,36,14,7,'#00f0ff88')}
+ dots('#ff7a8a88',3,[[-15,-18],[15,-18]]);
  g.restore();
 }
 function knife(cx,by,s=1){x.save();x.translate(cx,by);x.scale(s,s);
@@ -203,25 +233,25 @@ function menu(){
 }
 function mute(){audio();S.mute=!S.mute;if(master)master.gain.value=S.mute?0:1;save();menu()}
 function locker(){
- ui.innerHTML=`<div class="box panel"><h2>التوستات ${S.own.length}/${SKINS.length}</h2><div class="grid">${SKINS.map((k,i)=>`<button class="${i===S.skin?'sel':''}" ${S.own.includes(i)?'':'disabled'} onclick="pick(${i})"><canvas width="140" height="160"></canvas>${k[0]}<br><small>${RAR[k[4]][0]}${S.own.includes(i)?'':' 🔒'}</small></button>`).join('')}</div><button onclick="menu()">رجوع</button></div>`;
+ ui.innerHTML=`<div class="box panel"><h2>التوستات ${S.own.length}/${SKINS.length}</h2><div class="grid">${SKINS.map((k,i)=>`<button class="${i===S.skin?'sel':''}" ${S.own.includes(i)?'':'disabled'} onclick="pick(${i})"><canvas width="140" height="160"></canvas>${k[0]}<br><small style="color:${RAR[k[4]][1]};background:#14233f;border-radius:8px;padding:0 8px">${RAR[k[4]][0]}${S.own.includes(i)?'':' 🔒'}</small></button>`).join('')}</div><button onclick="menu()">رجوع</button></div>`;
  ui.querySelectorAll('.grid canvas').forEach((cv,i)=>{const g=cv.getContext('2d');g.scale(2,2);toast(g,35,76,i)});
 }
 function pick(i){S.skin=i;save();locker()}
 function crate(){
- ui.innerHTML=`<div class="box panel"><h2>صندوق المفاجآت</h2><p>🧈 ${S.coins}</p><div id="crate">🎁</div><p id="msg">عادي 60% · نادر 30% · أسطوري 10%</p><button class="main" id="buy" ${S.coins<100?'disabled':''} onclick="openCrate()">افتح بـ 100 عملة</button><button id="back" onclick="menu()">رجوع</button></div>`;
+ ui.innerHTML=`<div class="box panel"><h2>صندوق المفاجآت</h2><p>🧈 ${S.coins}</p><div id="crate">🎁</div><p id="msg">شائع 50% · نادر 30% · ملحمي 15% · أسطوري 5%</p><button class="main" id="buy" ${S.coins<100?'disabled':''} onclick="openCrate()">افتح بـ 100 عملة</button><button id="back" onclick="menu()">رجوع</button></div>`;
 }
 function openCrate(){
  if(S.coins<100)return;audio();
- let r=Math.random()*100,rare=r<60?0:r<90?1:2;
+ let r=Math.random()*100,rare=r<50?0:r<80?1:r<95?2:3;
  const pool=SKINS.map((k,i)=>i).filter(i=>SKINS[i][4]===rare),i=pool[Math.random()*pool.length|0],dup=S.own.includes(i);
- S.coins-=100;if(dup)S.coins+=50;else S.own.push(i);save();
+ S.coins-=100;const back=[30,50,70,150][rare];if(dup)S.coins+=back;else S.own.push(i);save();
  const box=$('crate');box.className='shake';$('buy').disabled=$('back').disabled=true;
  for(let n=0;n<12;n++)tone(150+n*45,.09,'square',.08,100+n*45,n*.14);
  setTimeout(()=>{
   box.className='pop';box.innerHTML='<canvas width="300" height="320" style="width:150px"></canvas>';
   box.style.filter=`drop-shadow(0 0 30px ${RAR[rare][1]})`;
   const g=box.firstChild.getContext('2d');g.scale(4,4);toast(g,37,77,i);
-  $('msg').innerHTML=`<b style="color:${RAR[rare][1]}">${RAR[rare][0]}: ${SKINS[i][0]}</b><br>${dup?'تملكه مسبقاً، استرجعت 50 عملة':'توست جديد! تجده في التوستات'}`;
+  $('msg').innerHTML=`<b style="color:${RAR[rare][1]}">${RAR[rare][0]}: ${SKINS[i][0]}</b><br>${dup?`تملكه مسبقاً، استرجعت ${back} عملة`:'توست جديد! تجده في التوستات'}`;
   fanfare(rare);$('back').disabled=false;$('buy').disabled=S.coins<100;
   $('buy').onclick=crate;$('buy').textContent='صندوق آخر';
  },1800);
