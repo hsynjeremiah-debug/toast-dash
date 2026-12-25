@@ -525,4 +525,38 @@ function openCrate(){
   $('buy').onclick=crate;$('buy').textContent='صندوق آخر';
  },1800);
 }
-function dail
+function daily(){const d=new Date().toDateString(),fresh=S.day!==d;if(fresh){S.streak=S.day===new Date(Date.now()-864e5).toDateString()?(S.streak||0)+1:1;S.day=d;S.coins+=Math.min(S.streak,7)*50}if(fresh||S.mv!==5){S.m=[0,0,0,0,0];S.done=[0,0,0,0,0];S.mv=5}pickMis();save();return fresh}
+function missions(){daily();ui.innerHTML=`<div class="box panel"><h2>مهمات اليوم</h2>${MIS.map((m,i)=>`<p>${S.done[i]?'✅':'🎯'} ${m[1]}<br><small>${Math.min(S.m[i],m[2])}/${m[2]} · المكافأة ${m[3]} 🧈</small></p>`).join('')}<button onclick="menu()">رجوع</button></div>`}
+function shareGame(){const url=location.origin+location.pathname,text='جرّب لعبة هروب التوست 🍞';if(navigator.share)navigator.share({title:'Toast Dash',text,url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>alert('تم نسخ الرابط'))}
+function share(s){const t=`حققت ${s} في هروب التوست 🎄 تقدر تغلبني؟ ${location.href}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard?.writeText(t).then(()=>alert('تم نسخ التحدي'))}
+function splash(gift){ui.innerHTML=`<div class="box" id="sp" onclick="intro(${gift})"><div class="stage"><canvas id="it" width="300" height="340"></canvas><div class="toaster"></div></div><h1>هروب التوست</h1><p id="hint">👆 المس للدخول</p></div>`;const g=$('it').getContext('2d');g.scale(4,4);toast(g,37,80,S.skin)}
+function intro(gift){const e=$('sp');if(e.classList.contains('go'))return;audio();e.classList.add('go');e.insertAdjacentHTML('afterbegin',`<h2 class="hello">${isNew?'حياك بعالم التوستات! 🍞':'أهلاً بك من جديد 👋'}</h2>`);$('hint').textContent='🎄';
+ tone(200,.08,'square',.2,80);tone(300,.35,'sine',.2,1200,.25);
+ [392,523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.15,f,.55+i*.11));
+ [1047,1319,1568].forEach(f=>tone(f,1.1,'sine',.09,f,1.15));
+ setTimeout(()=>{burst(VW/2,VH*.4,'#ffd83d',50,600);burst(VW/2,VH*.4,'#ff4d6d',30,500)},600);
+ setTimeout(()=>{menu();if(gift)ui.querySelector('.box').insertAdjacentHTML('afterbegin','<div class="panel">🎁 اليوم ${S.streak} على التوالي: +${Math.min(S.streak,7)*50} 🧈</div>')},2600)}
+const isNew=!S.day&&!S.best,gift=daily();reset();splash(gift);requestAnimationFrame(loop);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>
+// مقدمة: خبز يطيح ويتكوّم، وبعدها ينزل اسم اللعبة. اللمس يتخطاها
+(()=>{const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:99;touch-action:none;transition:opacity .4s';document.body.appendChild(c);
+const g=c.getContext('2d'),hit=new Set();let done=false,t0=0;
+const once=(key,fn)=>{if(!hit.has(key)){hit.add(key);fn()}};
+const end=()=>{if(done)return;done=true;c.style.opacity=0;setTimeout(()=>c.remove(),400)};
+c.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(t0)return end();audio();t0=performance.now();tone(500,.5,'sine',.07,180)});
+const bounce=p=>p<.7?(p/.7)**2:1-Math.sin((p-.7)/.3*Math.PI)*.07;
+(function frame(now){const t=t0?Math.max(0,(now-t0)/1000):0,W=innerWidth,H=innerHeight,d=devicePixelRatio||1,k=Math.min(1.5,W/330);
+ if(c.width!==Math.round(W*d)){c.width=W*d;c.height=H*d}g.setTransform(d,0,0,d,0,0);
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0c1c44');bg.addColorStop(1,'#3a5f8f');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ let n=0;for(let row=0;row<5;row++)for(let j=0;j<5-row;j++,n++){const p=Math.min(1,(t-n*.11)/.55);if(p<=0)continue;
+  g.save();g.translate(W/2+(j-(4-row)/2)*56*k,-100+(H-30-row*46*k+100)*bounce(p));g.rotate(((n*37%9)-4)*.05+(1-p)*(n%2?2:-2));g.scale(k,k);toast(g,0,0,[0,1,2,4,9,19][n%6]);g.restore();
+  const q=(t-n*.11-.39)/.45;if(q>0){once(n,()=>tone(150+n*14,.09,'triangle',.12,70));if(q<1){g.fillStyle=`rgba(255,235,190,${.6*(1-q)})`;const X=W/2+(j-(4-row)/2)*56*k,Y=H-30-row*46*k;for(const d of[-1,1])for(let m=0;m<3;m++){g.beginPath();g.arc(X+d*(20+q*30+m*7)*k,Y-m*5*q*k,(5-m)*(1-q*.5)*k,0,7);g.fill()}}}}
+ const p=Math.min(1,(t-2.1)/.7);if(p>0){const y=-60+(H*.28+60)*bounce(p);g.font=`900 ${Math.min(58,W*.13)}px system-ui`;g.textAlign='center';g.direction='rtl';g.lineJoin='round';g.lineWidth=10;g.strokeStyle='#5a2a08';g.strokeText('هروب التوست',W/2,y);g.fillStyle='#ffcf5c';g.fillText('هروب التوست',W/2,y)}
+  if(t>2.59){once('title',()=>[523,659,784,1047].forEach((v,m)=>tone(v,.25,'sine',.12,v,m*.09)));for(let m=0;m<14;m++){const a=m*.45+t*1.5,r=3+2*Math.sin(t*9+m);g.fillStyle='#fff3bd';g.beginPath();g.arc(W/2+Math.cos(a)*W*.4,H*.28-15+Math.sin(a)*55,Math.max(1,r),0,7);g.fill()}}
+ if(!t0){g.fillStyle='#fff';g.font='700 22px system-ui';g.textAlign='center';g.globalAlpha=.6+.4*Math.sin(now/250);g.fillText('👆 المس للبدء 🔊',W/2,H/2);g.globalAlpha=1}
+ if(t>4.5)end();if(c.isConnected)requestAnimationFrame(frame)})(0)})();
+</script>
+</body>
+</html>
