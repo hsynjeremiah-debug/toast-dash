@@ -679,19 +679,19 @@ function hud2(){let n=0;for(const[v,e]of[[shield?99:0,'🛡️'],[magnet,'🧲']
  if(msg.l>0){x.font='bold 14px system-ui';x.textAlign='center';const w=x.measureText(msg.t).width+22;rr(x,VW/2-w/2,128,w,26,13,'#000a');x.fillStyle='#fff';x.fillText(msg.t,VW/2,146)}}
 function warns(){if(state!=='play')return;const on=Math.floor(clock*10)%2;
  for(const o of items){if(!['knife','fly','roll','bar','fire','boss'].includes(o.t)||o.f||o.x<VW*.72||o.x>VW+220)continue;const Y=o.t==='bar'||o.t==='fly'?G-48:G-20;rr(x,VW-5,Y-22,5,44,2,on?'#ff2e4d':'#ff2e4d66');x.font='18px system-ui';x.textAlign='center';x.fillText(o.t==='bar'?'⬇️':'⬆️',VW-20,Y+6)}
- const b=items.find(o=>o.f);if(!b)return;const c=b.f.t%5.5,air=c>1.8&&c<2.6;
- const near=items.find(o=>o.atk&&o.x>80&&o.x-80<speed*.55);if(near){const air=near.t==='bar';const Y=air?G-44:G-8;x.save();x.strokeStyle=on?'#ff2e4d':'#ffd83d';x.lineWidth=4;x.setLineDash([12,8]);x.beginPath();x.moveTo(20,Y);x.lineTo(b.x-40,Y);x.stroke();x.restore();x.font='bold 18px system-ui';x.textAlign='center';x.fillStyle='#fff';x.fillText(air?'⬇️ انزلق!':'⬆️ اقفز!',VW/2,G-150)}
+ const b=items.find(o=>o.f);if(!b)return;
+ const near=items.find(o=>o.atk&&o.x>80&&o.x-80<(o.t==='bar'?170:125));if(near){const air=near.t==='bar';const Y=air?G-44:G-8;x.save();x.strokeStyle=on?'#ff2e4d':'#ffd83d';x.lineWidth=4;x.setLineDash([12,8]);x.beginPath();x.moveTo(20,Y);x.lineTo(b.x-40,Y);x.stroke();x.restore();x.font='bold 18px system-ui';x.textAlign='center';x.fillStyle='#fff';x.fillText(air?'⬇️ انزلق!':'⬆️ اقفز!',VW/2,G-150)}
  for(let n=0;n<3;n++)O(b.x-18+n*18,G-165,6,n<b.f.hp?'#ff2e4d':'#0007')}
 function atk(o){const air=o.t==='bar',Y=air?G-48:G-16;O(o.x,Y,22,air?'#8ff3ff55':'#ff7a1f66');O(o.x,Y,14,air?'#8ff3ff':'#ff7a1f');O(o.x-3,Y-3,5,'#fff');P(air?'#8ff3ff88':'#ff7a1f88',o.x+10,Y-10,o.x+48,Y,o.x+10,Y+10)}
-function fight(b,dt){const f=b.f,prev=f.t%5.5;f.t+=dt;const c=f.t%5.5,at=k=>prev<k&&c>=k;b.x+=(Math.max(VW-65,250)-b.x)*Math.min(1,dt*6);spawn=2;
- if(prev>c||f.t===dt)tone(220,.2,'square',.08,330);if(at(1.8))tone(440,.2,'square',.08,660);
- if(at(.8))items.push({t:'roll',atk:1,x:b.x-30,y:G});if(at(2.6))items.push({t:'bar',atk:1,rw:0,x:b.x-30,y:G});
- if(at(3.6)){f.star={t:'coin',star:1,x:b.x-40,y:G-105};items.push(f.star);note('⭐ دوره تعبان! اقفز وخذ النجمة');tone(880,.3,'sine',.12,1200)}
+function fight(b,dt){const f=b.f,prev=f.t%7.5;f.t+=dt;const c=f.t%7.5,at=k=>prev<k&&c>=k;b.x+=(Math.max(VW-65,250)-b.x)*Math.min(1,dt*6);spawn=2;
+ if(prev>c||f.t===dt)tone(220,.2,'square',.08,330);if(at(3.2))tone(440,.2,'square',.08,660);
+ if(at(1.4))items.push({t:'roll',atk:1,x:b.x-30,y:G});if(at(4.4))items.push({t:'bar',atk:1,rw:0,x:b.x-30,y:G});
+ if(at(5.8)){f.star={t:'coin',star:1,x:b.x-40,y:G-105};items.push(f.star);note('⭐ دوره تعبان! اقفز وخذ النجمة');tone(880,.3,'sine',.12,1200)}
  if(f.star){f.star.x+=speed*dt*.55;if(f.star.gone){if(f.star.x>30){f.hp--;b.hurt=performance.now();shake=6;tone(160,.25,'sawtooth',.14,60);burst(b.x,G-70,'#ffd83d',30,320)}f.star=null}}
- if(f.hp<=0){b.gone=1;S.coins+=100;earned+=100;mis('boss');note('🏆 طار الزعيم! +100');fanfare(2)}else if(f.t>33){b.gone=1;note('😏 الزعيم مل وراح')}
+ if(f.hp<=0){b.gone=1;S.coins+=100;earned+=100;mis('boss');note('🏆 طار الزعيم! +100');fanfare(2)}else if(f.t>45){b.gone=1;note('😏 الزعيم مل وراح')}
  if(b.gone)items=items.filter(o=>o!==b)}
 const _up2=update;let lastShield=0;
-update=function(dt){_up2(dt);if(state!=='play'){lastShield=shield;return}
+update=function(dt){const hold=items.filter(o=>o.atk).map(o=>[o,o.x]);_up2(dt);if(state==='play')for(const[o,px]of hold)o.x=px-(o.t==='roll'?230:170)*(slow>0?.6:1)*dt;if(state!=='play'){lastShield=shield;return}
  if(lastShield&&!shield)shake=5;lastShield=shield;
  const b=items.find(o=>o.t==='boss');if(b){if(!b.f&&b.x<VW+40)b.f={t:0,hp:3};if(b.f)fight(b,dt)}
  // أثر الحركة بلون ندرة شخصيتك
