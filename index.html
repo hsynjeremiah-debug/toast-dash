@@ -220,7 +220,7 @@ function update(dt){
   else if(r<.45){const t=stage===2||stage===5?'fire':'knife';items.push({t,x:X,y:G});if(lv>1&&Math.random()<.35)items.push({t,x:X+30,y:G})}
   else if(r<.72)items.push({t:'fly',x:X,y:G-(time>15&&Math.random()<.4?100:40)});
   else for(let i=0,h=Math.random()<.5?25:125;i<3;i++)items.push({t:'coin',x:X+i*38,y:G-h});
-  spawn=Math.max(.75,1.35-time*.01-lv*.04)+Math.random()*.4+extra;
+  spawn=Math.max(.9,1.5-time*.01-lv*.04)+Math.random()*.4+extra;
  }
  for(const o of items){
   o.x-=o.t==='roll'?mv*1.15:o.rain?mv*.25:mv;if(o.rain){o.y+=260*dt;if(o.y>G-8)o.gone=1}const top=p.y-(slideT>0?26:52);
@@ -544,14 +544,15 @@ function locker(){
  ui.querySelectorAll('canvas[data-s]').forEach(cv=>art(cv,+cv.dataset.s));ui.scrollTop=top;
 }
 function pick(i){S.skin=i;save();locker()}
+const pityText=()=>`🎯 أسطوري أو أقوى مضمون: افتح ${15-(S.pity||0)} كحد أقصى<br><progress max="15" value="${S.pity||0}"></progress> ${S.pity||0}/15`;
 function crate(){
- ui.innerHTML=`<div class="box panel"><h2>صندوق المفاجآت</h2><p>🧈 ${S.coins}</p><div id="crate">🎁</div><p id="msg">شائع 50% · نادر 30% · ملحمي 13% · أسطوري 5% · <b class="inf">اللانهائية 2%</b></p><p>🎯 أسطوري أو أقوى مضمون خلال ${15-(S.pity||0)} صندوق</p><button class="main" id="buy" ${S.coins<150?'disabled':''} onclick="openCrate()">افتح بـ <s style="color:#e0152f;text-decoration-thickness:3px">200</s> 150 زبدة</button><button id="back" onclick="menu()">رجوع</button></div>`;
+ ui.innerHTML=`<div class="box panel"><h2>صندوق المفاجآت</h2><p id="bal">🧈 ${S.coins}</p><div id="crate">🎁</div><p id="msg">شائع 50% · نادر 30% · ملحمي 13% · أسطوري 5% · <b class="inf">اللانهائية 2%</b></p><p id="pity">${pityText()}</p><button class="main" id="buy" ${S.coins<150?'disabled':''} onclick="openCrate()">افتح بـ <s style="color:#e0152f;text-decoration-thickness:3px">200</s> 150 زبدة</button><button id="back" onclick="menu()">رجوع</button></div>`;
 }
 function openCrate(){
  if(S.coins<150)return;audio();
  let r=Math.random()*100,rare=r<50?0:r<80?1:r<93?2:r<98?3:4;S.pity=(S.pity||0)+1;if(S.pity>=15&&rare<3)rare=3;if(rare>=3)S.pity=0;
  const pool=SKINS.map((k,i)=>i).filter(i=>SKINS[i][4]===rare),i=pool[Math.random()*pool.length|0],dup=S.own.includes(i);
- S.coins-=150;const back=[30,50,70,150,200][rare];if(dup)S.coins+=back;else S.own.push(i);save();
+ S.coins-=150;const back=[30,40,60,80,100][rare];if(dup)S.coins+=back;else S.own.push(i);save();
  const box=$('crate');box.className='shake';$('buy').disabled=$('back').disabled=true;
  for(let n=0;n<12;n++)tone(150+n*45,.09,'square',.08,100+n*45,n*.14);
  setTimeout(()=>{
@@ -559,14 +560,15 @@ function openCrate(){
   box.style.filter=`drop-shadow(0 0 30px ${RAR[rare][1]})`;
   const g=box.firstChild.getContext('2d');g.scale(4,4);toast(g,37,77,i);
   $('msg').innerHTML=`<b style="color:${RAR[rare][1]}">${RAR[rare][0]}: ${SKINS[i][0]}</b><br>${dup?`تملكه مسبقاً، استرجعت ${back} عملة`:'توست جديد! تجده في التوستات'}`;
+  $('bal').textContent='🧈 '+S.coins;$('pity').innerHTML=pityText()+(rare>=3?'<br>✨ طلع لك قوي، فالعدّاد بدأ من جديد':'');
   fanfare(rare);$('back').disabled=false;$('buy').disabled=S.coins<150;
-  $('buy').onclick=crate;$('buy').textContent='صندوق آخر';
+  $('buy').textContent='صندوق ثاني (150 🧈)';
  },1800);
 }
 function daily(){const d=new Date().toDateString(),fresh=S.day!==d;if(fresh){S.streak=S.day===new Date(Date.now()-864e5).toDateString()?(S.streak||0)+1:1;S.day=d;S.coins+=Math.min(S.streak,7)*50}if(fresh||S.mv!==5){S.m=[0,0,0,0,0];S.done=[0,0,0,0,0];S.mv=5}pickMis();save();return fresh}
 function missions(){daily();ui.innerHTML=`<div class="box panel"><h2>مهمات اليوم</h2>${MIS.map((m,i)=>`<p>${S.done[i]?'✅':'🎯'} ${m[1]}<br><small>${Math.min(S.m[i],m[2])}/${m[2]} · المكافأة ${m[3]} 🧈</small></p>`).join('')}<button onclick="menu()">رجوع</button></div>`}
-function shareGame(){const url=location.origin+location.pathname,text='جرّب لعبة هروب التوست 🍞';if(navigator.share)navigator.share({title:'Toast Dash',text,url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>alert('تم نسخ الرابط'))}
-function share(s){const t=`حققت ${s} في هروب التوست 🎄 تقدر تغلبني؟ ${location.href}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard?.writeText(t).then(()=>alert('تم نسخ التحدي'))}
+function shareGame(){const url=location.origin+location.pathname,text='جرّب لعبة هروب التوست 🍞';if(navigator.share)navigator.share({title:'Toast Dash',text,url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>alert('تم نسخ الرابط')).catch(()=>alert('انسخ الرابط: '+url))}
+function share(s){const t=`حققت ${s} في هروب التوست 🎄 تقدر تغلبني؟ ${location.href}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard?.writeText(t).then(()=>alert('تم نسخ التحدي')).catch(()=>alert(t))}
 function splash(gift){ui.innerHTML=`<div class="box" id="sp" onclick="intro(${gift})"><div class="stage"><canvas id="it" width="300" height="340"></canvas><div class="toaster"></div></div><h1>هروب التوست</h1><p id="hint">👆 المس للدخول</p></div>`;const g=$('it').getContext('2d');g.scale(4,4);toast(g,37,80,S.skin)}
 function intro(gift){const e=$('sp');if(e.classList.contains('go'))return;audio();e.classList.add('go');e.insertAdjacentHTML('afterbegin',`<h2 class="hello">${isNew?'حياك بعالم التوستات! 🍞':'أهلاً بك من جديد 👋'}</h2>`);$('hint').textContent='🎄';
  tone(200,.08,'square',.2,80);tone(300,.35,'sine',.2,1200,.25);
@@ -802,7 +804,7 @@ const _rk=reset;reset=function(){_rk();big=[];bigIn=8};
 const _kd=die;die=function(){big=[];_kd()};
 const ext=o=>{const c=(clock+o.ph)%3;return c<.4?c/.4:c<1.5?1:c<1.9?(1.9-c)/.4:0};
 const _ku=update;update=function(dt){_ku(dt);if(state!=='play')return;
- const boss=items.some(o=>o.t==='boss');if(!race&&!boss&&time>6&&(bigIn-=dt)<=0){bigIn=9+Math.random()*5;spawn=Math.max(spawn,2);items=items.filter(o=>o.t==='coin'||o.x<VW-60);big.push({k:bigN++%2,x:VW+200,ph:Math.random()*3,a:0})}
+ const boss=items.some(o=>o.t==='boss');if(!race&&!boss&&time>6&&(bigIn-=dt)<=0){bigIn=14+Math.random()*6;spawn=Math.max(spawn,2);items=items.filter(o=>o.t==='coin'||o.x<VW-60);big.push({k:bigN++%2,x:VW+200,ph:Math.random()*3,a:0})}
  for(const o of big){const v=speed*(slow>0?.6:1)*dt*(o.k?1:1.1);o.x-=v;o.a-=v/62;if(boss&&o.x>VW)o.gone=1;
   if(guardT>0&&o.x<200){o.gone=1;burst(o.x,G-50,'#ffd23a',20,300);continue}
   const e=ext(o),hit=o.k?e>.35&&Math.abs(o.x-80)<52&&p.y>G-88*e:Math.abs(o.x-80)<56&&p.y>G-114;
@@ -841,5 +843,20 @@ say=function(page){const B=(t,a)=>`<button data-a="${a}">${t}</button>`;talk.sty
 talk.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='x')talk.style.display='none';else say(a)};
 </script>
 <style>#pix{width:96px!important;height:102px!important}#talk{bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}</style>
+<script>
+// استراحة بعد الزعيم
+let hadBoss=false;const _gr=update;update=function(dt){_gr(dt);if(state!=='play'){hadBoss=false;return}
+ const b=items.some(o=>o.t==='boss');if(b)big=[];
+ if(hadBoss&&!b){items=items.filter(o=>o.t==='coin');big=[];spawn=4;bigIn=Math.max(bigIn,8);inv=Math.max(inv,2.5);note('😮‍💨 خذ نفس!')}hadBoss=b};
+// لوحة الصدارة: أفضل 10 جولات على هذا الجهاز
+let run=null;const _lr=reset;reset=function(){_lr();run=null};
+const _ld=die;die=function(){S.top=S.top||[];const v=score|0;if(!run){run={s:v,i:S.skin,d:Date.now()};S.top.push(run)}else run.s=v;S.top.sort((a,b)=>b.s-a.s);S.top=S.top.slice(0,10);_ld()};
+function board(){const L=S.top||[];ui.innerHTML=`<div class="box panel"><button class="back" onclick="menu()">➜ رجوع</button><h2>🏆 لوحة الصدارة</h2>${L.length?L.map((r,n)=>`<div class="lr"><b>${['🥇','🥈','🥉'][n]||n+1}</b><canvas width="240" height="250"></canvas><span>${SKINS[r.i][0]}<br><small>${new Date(r.d).toLocaleDateString('ar')}</small></span><b>${r.s}</b></div>`).join(''):`<p>العب جولة عشان يطلع رقمك هنا${S.best?' · أعلى رقم لك '+S.best:''}</p>`}<p><small>أرقامك على هذا الجهاز. الترتيب مع أصحابك يبدأ لما نربط السيرفر.</small></p></div>`;
+ ui.querySelectorAll('.lr canvas').forEach((c,n)=>art(c,L[n].i))}
+const lbBtn=()=>{const h=ui.querySelector('.home');if(h&&!h.querySelector('.lb'))h.insertAdjacentHTML('beforeend','<button class="tl lb" onclick="board()">🏆</button>')};
+new MutationObserver(lbBtn).observe(ui,{childList:true});lbBtn();
+</script>
+<style>.box .home button.lb{right:116px}.lr{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:14px;padding:6px 12px;margin:6px 0}.lr canvas{width:46px}.lr span{flex:1;text-align:start;font-size:14px}.lr>b{font-size:20px;min-width:34px}#pity progress{width:60%}</style>
+<style>#ui,#ui canvas,#ui button{touch-action:pan-y!important}#ui{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>
 </body>
 </html>
