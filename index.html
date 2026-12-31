@@ -158,7 +158,7 @@ function audio(){
  ac=new A();master=ac.createGain();master.gain.value=S.mute?0:1;master.connect(ac.destination);
  noise=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const bass=[131,131,175,196],mel=[659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0];
- setInterval(()=>{if(ac.state!=='running'||S.mute)return;if(beat%2==0)tone(bass[(beat>>3)%4],.3,'triangle',.07);if(mel[beat%16])tone(mel[beat%16],.18,'sine',.025);beat++},230);
+ setInterval(()=>{if(ac.state!=='running'||S.mute||window.altSong)return;if(beat%2==0)tone(bass[(beat>>3)%4],.3,'triangle',.07);if(mel[beat%16])tone(mel[beat%16],.18,'sine',.025);beat++},230);
 }
 function tone(f,t,type='sine',v=.15,to=f,delay=0){
  if(!ac)return;const n=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
@@ -490,7 +490,7 @@ function draw(){
  for(let i=0;i<6;i++){const X=((i*113-clock*35)%(VW+160)+VW+160)%(VW+160)-80;scenery(st,X,i)}
  {const q=x.createRadialGradient(VW/2,VH*.45,VH*.25,VW/2,VH*.45,VH*.75);q.addColorStop(0,'#0000');q.addColorStop(1,'#00000055');x.fillStyle=q;x.fillRect(-20,0,VW+40,VH+20)}
  for(let i=0;i<26;i++){const Y=(i*53+clock*(st===2||st===5?-60:40))%G;rr(x,(i*71+Math.sin(clock+i)*15+VW)%VW,(Y+G)%G,3+i%3,3+i%3,3,st===2||st===5?'#ffb02e':st===6?'#d9a3ff':st===3?'#f7d9a0':'#fffc')}
- if(window.race)raceBg();else ground(st,C[2],C[3]);
+ if(window.race)raceBg();else{if(typeof nyOn==='function'&&st===0&&nyOn())nyBg();ground(st,C[2],C[3])}
  {const s=Math.max(.35,1-(G-p.y)/260);x.fillStyle='#0005';x.beginPath();x.ellipse(84,G+5,30*s,7*s,0,0,7);x.fill()}
  for(const o of items){
   if(o.atk)atk(o);
@@ -781,7 +781,7 @@ function armShield(b){if(S.coins<75)return void(b.lastChild.textContent='ما ت
 const pix=document.createElement('canvas');pix.id='pix';pix.width=pix.height=14;document.body.appendChild(pix);
 {const g=pix.getContext('2d');['..XXXXXXXXXX..','.XCCCCCCCCCCX.','XCyyyyyyyyyyCX','XCyyyyyyyyyyCX','.XyyyyyyyyyyX.','.XyyKyyyyKyyX.','.XyyKyyyyKyyX.','.XyPyyyyyyPyX.','.XyyyKKKKyyyX.','.XyyyyyyyyyyX.','.XCCCCCCCCCCX.','..XXXXXXXXXX..','....X....X....','...XX....XX...'].forEach((r,j)=>[...r].forEach((c,i)=>{const col={X:'#4a2408',C:'#c9822f',y:'#ffe0a0',K:'#2a1206',P:'#ff8a8a'}[c];if(col){g.fillStyle=col;g.fillRect(i,j,1,1)}}))}
 const talk=document.createElement('div');talk.id='talk';document.body.appendChild(talk);
-const NEWS=['👑 الملكة روبي هدية، ومعها حرس','🪐 سباق الأكوان: 5 عوالم','🧈 الزعيم يعطي 100 والصندوق بـ150','🍳 عوائق جديدة من المطبخ'];
+const NEWS=['🎆 تحديث 2027','👑 الملكة روبي هدية، ومعها حرس','🪐 سباق الأكوان: 5 عوالم','🧈 الزعيم يعطي 100 والصندوق بـ150','🍳 عوائق جديدة من المطبخ'];
 function say(news){talk.style.display='block';talk.innerHTML=news?NEWS.join('<br>')+'<br><button data-a="x">تمام</button>':'أهلاً، هل تريد سماع أخبار اللعبة؟<br><button data-a="x">لا</button><button data-a="y">نعم</button>'}
 talk.onclick=e=>{const a=e.target.dataset.a;if(a==='y')say(1);else if(a)talk.style.display='none'};
 let drag=null;pix.onpointerdown=e=>{e.stopPropagation();pix.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,m:0}};
@@ -835,7 +835,7 @@ function pixel(){const g=pix.getContext('2d'),b=Math.floor(Date.now()/450)%2;g.c
  box(3,17+Y,8,7,'#7a3a26');box(4,16+Y,6,9,'#7a3a26');for(const a of[5,8])R(a,17+Y,1,7,'#a0522d');R(6,20+Y,2,2,'#d9d9e8')}
 setInterval(pixel,120);pixel();
 // أخبار مفصلة
-const PAGES={'🪨 العوائق':'🪨 الحجرة المتدحرجة: اقفز مرتين<br>⚪ الأشواك: تطلع وتدخل كل 3 ثواني<br>🍳 مقلاة ونشّابة وبيتزا: انزلق<br>🧀 ملاحة وجبن وشطة: اقفز',
+const PAGES={'🎆 2027':'⏳ عدّاد رأس السنة<br>🌃 مرحلة جديدة: صواريخ وبالونات<br>🎁 توست 2027 من 31/12 لحد 2/1<br>🎊 حصاد 2026 تشاركه','🪨 العوائق':'🪨 الحجرة المتدحرجة: اقفز مرتين<br>⚪ الأشواك: تطلع وتدخل كل 3 ثواني<br>🍳 مقلاة ونشّابة وبيتزا: انزلق<br>🧀 ملاحة وجبن وشطة: اقفز',
 '👹 الزعماء':'⚠️ تابع تنبيه «اقفز» و«انزلق»<br>⭐ لما يتعب خذ النجمة 3 مرات<br>🧈 هزيمته تعطيك 100 زبدة',
 '👑 السكنات':'👑 الملكة روبي هدية ومعها حرس 10 ثواني<br>🌙 ليل السبت صار ينام<br>🎁 الصندوق بـ150، وكل 15 صندوق أسطوري مضمون',
 '🪐 الأحداث':'🎉 كل سبت من 12 إلى 6: العب 30 دقيقة وخذ السكن<br>🪐 سباق الأكوان: 5 عوالم وكل عالم له زعيم'};
@@ -948,6 +948,60 @@ function flight(){const Y=p.y-34;x.save();x.translate(80,Y);x.rotate(fly>0?.2:0)
  for(const d of[-11,14]){const L=(fly>0?38:30)+Math.random()*14;x.fillStyle=LG(0,p.y+6,0,p.y+6+L,'#fff','#7ff6ff','#2f6bff00');x.beginPath();x.moveTo(80+d-7,p.y+7);x.quadraticCurveTo(80+d-4,p.y+L*.7,80+d-3,p.y+L+6);x.quadraticCurveTo(80+d+6,p.y+L*.6,80+d+7,p.y+7);x.fill()}
  _tt(x,80,p.y,AR);armor();x.restore()}
 const _s2=draw;draw=function(){hideT=state==='play'&&S.skin===AR&&(fly>0||landing);if(sa<=0)snd=0;_s2();hideT=false};
+</script>
+<script>
+// ===== تحديث 2027 (كل المواعيد بتوقيت جهاز اللاعب) =====
+const NY=new Date(2027,0,1),GIFT0=new Date(2026,11,31),GIFT1=new Date(2027,0,3),Y27=SKINS.length;
+SKINS.push(['توست 2027','#c9972f','#fff1c4','#ffd83d',6]);
+function giftNY(){const n=new Date();if(n>=GIFT0&&n<GIFT1&&!S.own.includes(Y27)){S.own.push(Y27);save();note('🎁 وصلك توست 2027')}}
+const nyOn=()=>new Date()<GIFT1&&!race;
+const _nt=toast;toast=function(g,cx,by,i,...a){_nt(g,cx,by,i,...a);if(i!==Y27||(window.hideT&&g===x))return;g.save();g.translate(cx+2,by);
+ g.fillStyle='#6a2bd9';g.beginPath();g.moveTo(-15,-63);g.lineTo(2,-90);g.lineTo(17,-63);g.fill();g.strokeStyle='#ffd83d';g.lineWidth=3;g.beginPath();g.moveTo(-9,-71);g.lineTo(11,-71);g.moveTo(-4,-79);g.lineTo(7,-79);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(2,-90,4,0,7);g.fill();
+ g.fillStyle='#14233f';g.fillRect(-19,-13,38,11);g.fillStyle='#ffd83d';g.font='900 10px system-ui';g.textAlign='center';g.fillText('2027',0,-4);g.restore()};
+// ألعاب نارية: تُستخدم بالمرحلة وبالاحتفال
+function boomFx(g,W,H,t,n,a){for(let k=0;k<n;k++){const u=(t*.55+k*.37)%1,s=Math.floor(t*.55+k*.37)*7+k*13,X=(s*97%W),Y=60+s*53%(H*.4),c=`hsl(${s*67%360},100%,65%)`;g.globalAlpha=Math.max(0,1-u)*a;g.fillStyle=c;for(let j=0;j<16;j++){const r=Math.sqrt(u)*62,q=j*.393;g.beginPath();g.arc(X+Math.cos(q)*r,Y+Math.sin(q)*r+u*u*24,2.6*(1-u)+.6,0,7);g.fill()}}g.globalAlpha=1}
+// مرحلة ليلة رأس السنة (بدل مرحلة الليل لحد 2 كانون الثاني)
+function nyBg(){x.fillStyle=LG(0,0,0,G,'#070522','#2a1460','#7a2f7a');x.fillRect(-20,-20,VW+40,VH+40);boomFx(x,VW,VH,clock,6,.9);
+ const span=VW+140;for(let n=0;n<9;n++){const X=((n*83-clock*30)%span+span)%span-70,h=80+n*59%140;rr(x,X,G-h,62,h+10,5,n%2?'#171042':'#221757');for(let y=G-h+12;y<G-14;y+=20)for(let c=10;c<52;c+=17)rr(x,X+c,y,8,10,2,(n*7+y+c|0)%5?'#ffd86b':'#3a2d75')}
+ neon(VW/2,G-290)}
+function neon(cx,cy){const D={2:'M3 13C3 -3 31 -3 31 13C31 24 17 30 3 48L32 48',0:'M17 1C-2 1 -2 49 17 49C36 49 36 1 17 1Z',7:'M2 2L32 2L12 49'};x.save();x.translate(cx-92,cy);x.lineCap=x.lineJoin='round';
+ [...'2027'].forEach((c,n)=>{const q=new Path2D(D[c]);x.save();x.translate(n*50,Math.sin(clock*2+n*.8)*3);x.shadowColor='#ffb52e';x.shadowBlur=18;x.strokeStyle='#e89a12';x.lineWidth=9;x.stroke(q);x.shadowBlur=0;x.strokeStyle='#ffe27a';x.lineWidth=5.5;x.stroke(q);x.strokeStyle='#fffdf0';x.lineWidth=1.8;x.stroke(q);x.restore()});x.restore()}
+// عوائق المرحلة: صاروخ ألعاب (اقفز) وبالونات (انزلق)
+const _nf=food;food=function(o){if(!nyOn()||stage!==0)return _nf(o);const a=o.x,y=o.y;E(a,y,18,4,'#0004');rr(x,a-2,y-16,4,16,1,'#c98a48');rr(x,a-10,y-48,20,34,5,LG(a-10,0,a+10,0,'#ff8a9a','#d81b50','#7a0a2a'));P('#ffd83d',a-13,y-46,a,y-64,a+13,y-46);rr(x,a-10,y-36,20,6,1,'#fff');for(let n=0;n<4;n++)O(a+Math.sin(clock*20+n*2)*8,y-8+n%2*5,2.5,n%2?'#ffd83d':'#ff7a1f')};
+const _ns=shelf;shelf=function(o){if(!nyOn()||stage!==0)return _ns(o);const a=o.x,y=G-52+Math.sin(clock*5+a/60)*3;[['#ff4d6d',-20,4],['#4dc3ff',20,4],['#ffd83d',0,-6]].forEach(([c,d,h])=>{x.strokeStyle='#fff8';x.lineWidth=1.5;x.beginPath();x.moveTo(a+d,y+h+16);x.quadraticCurveTo(a+d*.5,y+28,a,y+24);x.stroke();E(a+d,y+h,14,18,c);E(a+d-5,y+h-7,3,5,'#fff9',.4)})};
+// العدّاد والاحتفال
+function party(){if(document.getElementById('party'))return;const c=document.createElement('canvas');c.id='party';document.body.appendChild(c);const g=c.getContext('2d'),t0=performance.now();c.onpointerdown=e=>{e.stopPropagation();c.remove()};audio();[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.14,f,i*.18));let last=0;
+ (function f(now){if(!c.isConnected)return;const t=(now-t0)/1000,W=c.width=innerWidth,H=c.height=innerHeight;g.fillStyle='#05031acc';g.fillRect(0,0,W,H);boomFx(g,W,H*1.6,t,11,1);g.textAlign='center';g.fillStyle='#ffd83d';g.font='900 40px system-ui';g.fillText('سنة سعيدة 🎉',W/2,H*.55);g.font='900 76px system-ui';g.fillText('2027',W/2,H*.55+80);if(t-last>.9){last=t;tone(120,.3,'square',.1,40)}if(t>15)return c.remove();requestAnimationFrame(f)})(t0)}
+function nyTick(){const el=ui.querySelector('#nycd'),left=NY-new Date();giftNY();
+ if(left<=0&&left>-3*864e5&&!S.ny&&ui.querySelector('.home')){S.ny=1;save();party()}
+ if(!el)return;if(left<=0){el.textContent='🎆 سنة سعيدة 2027';return}const s=left/1000|0,p=v=>String(v).padStart(2,'0');el.innerHTML=`⏳ 2027 بعد <b dir="ltr">${s>=86400?(s/86400|0)+'d ':''}${p(s/3600%24|0)}:${p(s/60%60|0)}:${p(s%60)}</b>`}
+// حصاد 2026: صورة تنحفظ وتنشارك
+function recap(){const c=document.createElement('canvas');c.width=600;c.height=800;const g=c.getContext('2d');g.fillStyle='#1a1046';g.fillRect(0,0,600,800);boomFx(g,600,900,.6,8,.8);
+ const fav=+(Object.entries(S.hero||{}).sort((a,b)=>b[1].cups-a[1].cups)[0]?.[0]??S.skin);g.textAlign='center';g.fillStyle='#ffd83d';g.font='900 48px system-ui';g.fillText('حصادي 2026 🎊',300,90);g.save();g.translate(300,400);g.scale(3,3);toast(g,0,0,fav);g.restore();g.fillStyle='#fff';g.font='700 32px system-ui';g.fillText(SKINS[fav][0],300,470);
+ [['🏆 أعلى رقم',S.best],['🍞 توستاتي',S.own.length+' من '+SKINS.length],['🧈 زبدتي',S.coins],['🔥 أيام متتالية',S.streak||1]].forEach(([a,b],n)=>{g.fillStyle='#ffffff18';g.fillRect(60,500+n*66,480,56);g.fillStyle='#fff';g.fillText(`${a}: ${b}`,300,540+n*66)});g.font='700 24px system-ui';g.fillStyle='#ffd83d';g.fillText('هروب التوست',300,780);
+ ui.innerHTML=`<div class="box panel"><button class="back" onclick="menu()">➜ رجوع</button><img id="rc" style="width:100%;border-radius:18px" src="${c.toDataURL()}"><button id="rs">📤 شارك</button><p><small>أو اضغط مطولاً على الصورة واحفظها</small></p></div>`;
+ ui.querySelector('#rs').onclick=()=>c.toBlob(b=>{const f=new File([b],'toast2026.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}})}
+new MutationObserver(()=>{const h=ui.querySelector('.home');if(h&&!h.querySelector('#nycd')){h.insertAdjacentHTML('afterbegin','<div id="nycd"></div>');h.insertAdjacentHTML('beforeend','<button class="sh" onclick="recap()">🎊 حصاد 2026</button>');nyTick()}
+ ui.querySelectorAll(`.grid canvas[data-s="${Y27}"]`).forEach(c=>{const m=c.parentElement.querySelector('small');if(!S.own.includes(Y27)&&m.textContent[0]==='🔒'&&!m.dataset.ny){m.dataset.ny=1;m.textContent='🔒 من 31/12 لحد 2/1'}})}).observe(ui,{childList:true,subtree:true});
+setInterval(nyTick,1000);giftNY();
+</script>
+<style>#nycd{font-weight:800;color:#ffd83d;background:#0008;border-radius:30px;padding:7px 14px;margin:0 auto 12px;width:fit-content}#party{position:fixed;inset:0;z-index:200;touch-action:none}.box .home button.sh{margin-top:10px}</style>
+<script>
+// ===== موسيقى: لحن Auld Lang Syne (ملك عام) لرأس السنة، ولحن روك خاص بنا للصقر =====
+// لو تحط ملف ny.mp3 أو hero.mp3 (مرخّص للاستخدام) جنب index.html ينشغل بداله
+const FILES={};for(const k of['ny','hero']){const a=new Audio(k+'.mp3');a.loop=true;a.volume=.6;a.oncanplaythrough=()=>FILES[k]=a}
+const hz=m=>440*Math.pow(2,(m-69)/12);
+const ALS=[[60,1],[65,1.5],[64,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3]];
+const RIFF=[40,0,40,47,0,45,43,0,40,0,50,0,47,45,43,47];
+let song=null,step=0,next=0,mt=0;
+setInterval(()=>{const hero=state==='play'&&S.skin===AR&&(sa>0||fly>0||landing),want=S.mute||document.hidden?null:hero?'hero':state==='play'&&stage===0&&nyOn()?'ny':null;
+ window.altSong=!!want;
+ if(want!==song){if(FILES[song])FILES[song].pause();song=want;step=0;next=Date.now();if(FILES[song]){FILES[song].currentTime=0;FILES[song].play().catch(()=>{})}}
+ if(!song||FILES[song]||Date.now()<next)return;
+ if(song==='ny'){const[m,d]=ALS[step%ALS.length],s=d*.42;tone(hz(m+12),s*.95,'triangle',.07);tone(hz(m),s*.9,'sine',.04);if(d>=1)tone(hz([41,48,46,48][(mt++/2|0)%4]),.3,'sine',.07);next+=s*1000}
+ else{const n=RIFF[step%16];if(n){tone(hz(n),.17,'sawtooth',.09);tone(hz(n+7),.17,'sawtooth',.06);tone(hz(n+12),.12,'square',.025)}
+  if(step%4===0)tone(150,.14,'sine',.22,45);if(step%4===2)tone(1800,.05,'square',.05,400);tone(7000,.02,'square',.012);next+=165}
+ step++},30);
 </script>
 </body>
 </html>
